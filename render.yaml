@@ -9,6 +9,7 @@ databases:
 services:
   - type: web
     name: api-drf
+    rootDir: backend
     runtime: python
     plan: free
     buildCommand: "bash build.sh"

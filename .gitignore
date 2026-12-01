@@ -8,3 +8,10 @@ staticfiles/
 .DS_Store
 .vscode/
 .idea/
+
+.env.*
+!.env.example
+node_modules/
+dist/
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
