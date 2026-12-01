@@ -1,9 +1,10 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from rest_framework import status
-from rest_framework.permissions import IsAdminUser
+
+from rest_framework.permissions import SAFE_METHODS, IsAdminUser
+from rest_framework.viewsets import ModelViewSet
 
 from .models import Asistente, Evento, Inscripcion
 from .serializers import AsistenteSerializer, EventoSerializer, InscripcionSerializer
@@ -11,7 +12,15 @@ from .serializers import AsistenteSerializer, EventoSerializer, InscripcionSeria
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-class EventoViewSet(ReadOnlyModelViewSet):
+class EscrituraSoloAdmin(IsAdminUser):
+    def has_permission(self, request, view):
+        return request.method in SAFE_METHODS or super().has_permission(request, view)
+
+
+class VistaConEscrituraSoloAdmin(ModelViewSet):
+    permission_classes = [EscrituraSoloAdmin]
+
+class EventoViewSet(VistaConEscrituraSoloAdmin):
     queryset = Evento.objects.all()
     serializer_class = EventoSerializer
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
@@ -31,12 +40,12 @@ class EventoViewSet(ReadOnlyModelViewSet):
         datos = AsistenteSerializer(asistentes, many=True)
         return Response(datos.data)
 
-class AsistenteViewSet(ReadOnlyModelViewSet):
+class AsistenteViewSet(VistaConEscrituraSoloAdmin):
     queryset = Asistente.objects.order_by("id")
     serializer_class = AsistenteSerializer
 
 
-class InscripcionViewSet(ReadOnlyModelViewSet):
+class InscripcionViewSet(VistaConEscrituraSoloAdmin):
     queryset = Inscripcion.objects.select_related("evento").order_by("id")
     serializer_class = InscripcionSerializer
     filter_backends = [DjangoFilterBackend]
