@@ -5,6 +5,8 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from .models import Asistente, Evento, Inscripcion
 from .serializers import AsistenteSerializer, EventoSerializer, InscripcionSerializer
 
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 class EventoViewSet(ReadOnlyModelViewSet):
     queryset = Evento.objects.all()
@@ -17,7 +19,14 @@ class EventoViewSet(ReadOnlyModelViewSet):
     search_fields = ["nombre", "descripcion"]
     ordering_fields = ["fecha", "cupo"]
     ordering = ["fecha", "id"]
-
+    @action(detail=True, methods=["get"])
+    def inscritos(self, request, pk=None):
+        evento = self.get_object()
+        asistentes = Asistente.objects.filter(
+            inscripciones__evento=evento,
+        ).order_by("id")
+        datos = AsistenteSerializer(asistentes, many=True)
+        return Response(datos.data)
 
 class AsistenteViewSet(ReadOnlyModelViewSet):
     queryset = Asistente.objects.order_by("id")
