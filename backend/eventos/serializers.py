@@ -4,10 +4,17 @@ from .models import Asistente, Evento, Inscripcion
 
 
 class EventoSerializer(serializers.ModelSerializer):
+    cupos_disponibles = serializers.SerializerMethodField()
+
     class Meta:
         model = Evento
-        fields = ("id", "nombre", "descripcion", "fecha", "lugar", "cupo")
+        fields = (
+            "id", "nombre", "descripcion", "fecha",
+            "lugar", "cupo", "cupos_disponibles",
+        )
 
+    def get_cupos_disponibles(self, evento):
+        return max(0, evento.cupo - evento.inscripciones.count())
 
 class AsistenteSerializer(serializers.ModelSerializer):
     class Meta:
