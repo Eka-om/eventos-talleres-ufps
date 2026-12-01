@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from .models import Asistente, Evento, Inscripcion
@@ -31,3 +32,34 @@ class InscripcionSerializer(serializers.ModelSerializer):
             "id", "evento", "evento_nombre", "asistente",
             "fecha_inscripcion", "asistio",
         )
+    
+    read_only_fields = ("fecha_inscripcion", "asistio")
+
+    def validate(self, attrs):
+        inscripcion = self.instance
+        evento = attrs.get("evento", getattr(inscripcion, "evento", None))
+        asistente = attrs.get("asistente", getattr(inscripcion, "asistente", None))
+
+        if inscripcion and evento == inscripcion.evento and asistente == inscripcion.asistente:
+            return attrs
+
+        if evento.fecha <= timezone.now():
+            raise serializers.ValidationError({
+                "evento": "No se puede inscribir a alguien en un evento que ya pasó."
+            })
+
+        inscripciones = evento.inscripciones.all()
+        if inscripcion:
+            inscripciones = inscripciones.exclude(pk=inscripcion.pk)
+
+        if inscripciones.filter(asistente=asistente).exists():
+            raise serializers.ValidationError({
+                "asistente": "Esta persona ya está inscrita en el evento."
+            })
+
+        if inscripciones.count() >= evento.cupo:
+            raise serializers.ValidationError({
+                "evento": "El evento ya llenó su cupo."
+            })
+
+        return attrs
