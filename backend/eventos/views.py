@@ -2,6 +2,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
+from rest_framework import status
+from rest_framework.permissions import IsAdminUser
+
 from .models import Asistente, Evento, Inscripcion
 from .serializers import AsistenteSerializer, EventoSerializer, InscripcionSerializer
 
@@ -38,3 +41,24 @@ class InscripcionViewSet(ReadOnlyModelViewSet):
     serializer_class = InscripcionSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["evento", "asistente", "asistio"]
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="marcar-asistencia",
+        permission_classes=[IsAdminUser],
+    )
+    def marcar_asistencia(self, request, pk=None):
+        inscripcion = self.get_object()
+        actualizado = Inscripcion.objects.filter(
+            pk=inscripcion.pk,
+            asistio=False,
+        ).update(asistio=True)
+
+        if not actualizado:
+            return Response(
+                {"asistio": "La asistencia ya estaba marcada."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        inscripcion.asistio = True
+        return Response(self.get_serializer(inscripcion).data)
