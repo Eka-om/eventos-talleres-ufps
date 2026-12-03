@@ -8,7 +8,7 @@ Grupo 9 de Programación Web (UFPS): Erika, Juan Diego Rojas y Joseph.
 
 - API: https://eventos-talleres-ufps-api.onrender.com/api/
 - Documentación (Swagger): https://eventos-talleres-ufps-api.onrender.com/api/docs/
-- Frontend: (pendiente, Vercel)
+- Frontend: https://eventia-ufps.vercel.app/
 
 El plan gratis de Render se duerme: la primera petición del día puede tardar cerca de un minuto.
 
@@ -75,9 +75,14 @@ Habilita Google en Firebase Authentication y autoriza `localhost`. No subas `.en
 ## Despliegue
 
 - **Backend (Render):** servicio web con Root Directory `backend`, Build Command `bash build.sh`, Start Command `python -m gunicorn config.wsgi:application`, base Postgres gratis y las variables de la tabla de arriba con `DEBUG=False`. El repositorio también trae `render.yaml` por si se despliega como Blueprint.
-- **Frontend (Vercel):** importar este repositorio con Root Directory `frontend`, build `npm run build` y salida `dist`. Configura las cinco variables `VITE_*` descritas arriba. Al obtener el dominio, agréguese el origen exacto a `CORS_ALLOWED_ORIGINS` en Render y a Firebase → Authentication → Settings → Authorized domains. La URL final queda pendiente hasta completar el despliegue.
+- **Frontend (Vercel):** importar este repositorio con Root Directory `frontend`, build `npm run build` y salida `dist`. Configura las cinco variables `VITE_*` descritas arriba. Desplegado en https://eventia-ufps.vercel.app/. Ese origen está en `CORS_ALLOWED_ORIGINS` en Render y su dominio (`eventia-ufps.vercel.app`) en Firebase → Authentication → Settings → Authorized domains.
 
 ## Colección y evidencias
 
 - `colecciones/bruno/`: abrir la carpeta en Bruno y elegir el entorno `Render` o `Local`. Los tokens `tokenA` y `tokenB` van en la pestaña Secrets del entorno y no se guardan en el repositorio.
 - `evidencias/`: capturas tomadas contra la URL de Render.
+
+## Notas sobre el historial
+
+- **PR #2 integrado por quien lo abrió.** La regla del grupo es que otra persona revise y una cada PR. En el PR #2 (`auth-firebase`, que llevó a `main` el backend de Erika y la autenticación de Juan Diego) hubo una excepción: Erika no estaba disponible y el backend tenía que quedar en `main` para que Joseph pudiera avanzar con el frontend, así que Juan Diego lo integró desde su propia cuenta. Se usó un merge commit para que cada commit conserve a su autor.
+- **Claude aparece entre los contribuidores.** El commit `571c257` (*Agregar capturas de seguridad contra la API en Render*) lo hizo Claude Code, el agente de IA que usó Juan Diego, desde su equipo y su cuenta de git. El mensaje del commit incluye la línea `Co-Authored-By: Claude`, y por eso GitHub lo muestra como contribuidor. Las tres capturas de ese commit las tomó Juan Diego en Bruno contra la API en Render; el agente solo les puso los nombres y las subió a `evidencias/`.
