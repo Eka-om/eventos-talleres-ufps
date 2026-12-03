@@ -30,7 +30,7 @@ Los archivos `.env` no se suben (están en `.gitignore`) y cada lado tiene un `.
 - El agente dijo primero que el error de Erika también dañaba el mensaje de inscripción duplicada. Al probarlo no era así; el único problema real era que `asistio` se podía cambiar desde el cliente.
 
 **Erika**
-- (pendiente)
+- Corregí la ubicación de read_only_fields en InscripcionSerializer. La línea había quedado fuera de class Meta y Django REST Framework no la aplicaba. Después de moverla, comprobé que asistio quedó como campo de solo lectura en el serializador.
 
 **Joseph**
 - (pendiente)
