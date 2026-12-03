@@ -1,0 +1,29 @@
+meta {
+  name: 02 Evento 2
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Charla de seguridad web",
+    "descripcion": "Autenticación, tokens y permisos.",
+    "fecha": "2027-02-17T10:00:00-05:00",
+    "lugar": "Auditorio Eustorgio Colmenares",
+    "cupo": 120
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("e2", res.body.id); }
+}

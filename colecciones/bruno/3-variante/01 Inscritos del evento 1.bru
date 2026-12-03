@@ -1,0 +1,15 @@
+meta {
+  name: 01 Inscritos del evento 1
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base}}/api/eventos/{{e1}}/inscritos/
+  body: none
+  auth: none
+}
+
+docs {
+  Acción GET. Esperado: 200 con los asistentes inscritos.
+}

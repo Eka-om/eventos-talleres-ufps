@@ -1,7 +1,7 @@
 meta {
-  name: 02 Crear asistente
+  name: 06 Asistente 1
   type: http
-  seq: 2
+  seq: 6
 }
 
 post {
@@ -16,16 +16,12 @@ auth:bearer {
 
 body:json {
   {
-    "nombre": "María Rodríguez",
+    "nombre": "María Fernanda Rodríguez",
     "correo": "maria.rodriguez@ufps.edu.co",
     "programa": "Ingeniería de Sistemas"
   }
 }
 
 script:post-response {
-  if (res.status === 201) { bru.setVar("asistente_id", res.body.id); }
-}
-
-docs {
-  Cambia los datos (el correo es único) para cargar los 5 asistentes.
+  if (res.status === 201) { bru.setVar("a1", res.body.id); }
 }

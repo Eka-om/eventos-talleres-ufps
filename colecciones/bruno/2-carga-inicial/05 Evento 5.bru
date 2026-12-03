@@ -1,0 +1,29 @@
+meta {
+  name: 05 Evento 5
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Taller de despliegue en la nube",
+    "descripcion": "Render, Vercel y variables de entorno.",
+    "fecha": "2027-03-13T14:00:00-05:00",
+    "lugar": "Sala de sistemas 3",
+    "cupo": 2
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("e5", res.body.id); }
+}
