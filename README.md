@@ -8,7 +8,7 @@ Grupo 9 de Programación Web (UFPS): Erika, Juan Diego Rojas y Joseph.
 
 - API: https://eventos-talleres-ufps-api.onrender.com/api/
 - Documentación (Swagger): https://eventos-talleres-ufps-api.onrender.com/api/docs/
-- Frontend: https://eventia-ufps.vercel.app/
+- Frontend: https://eventia-ufps.vercel.app
 
 El plan gratis de Render se duerme: la primera petición del día puede tardar cerca de un minuto.
 
@@ -75,7 +75,7 @@ Habilita Google en Firebase Authentication y autoriza `localhost`. No subas `.en
 ## Despliegue
 
 - **Backend (Render):** servicio web con Root Directory `backend`, Build Command `bash build.sh`, Start Command `python -m gunicorn config.wsgi:application`, base Postgres gratis y las variables de la tabla de arriba con `DEBUG=False`. El repositorio también trae `render.yaml` por si se despliega como Blueprint.
-- **Frontend (Vercel):** importar este repositorio con Root Directory `frontend`, build `npm run build` y salida `dist`. Configura las cinco variables `VITE_*` descritas arriba. Desplegado en https://eventia-ufps.vercel.app/. Ese origen está en `CORS_ALLOWED_ORIGINS` en Render y su dominio (`eventia-ufps.vercel.app`) en Firebase → Authentication → Settings → Authorized domains.
+- **Frontend (Vercel):** https://eventia-ufps.vercel.app. Aplicación React/Vite con Root Directory `frontend`, build `npm run build` y salida `dist`. Se despliega manualmente desde `frontend/` con Vercel CLI (`vercel --prod`); tras cada merge en `main`, actualiza la copia local y vuelve a desplegar. Configura en Vercel las cinco variables `VITE_*`. El dominio está autorizado en Firebase Authentication y agregado a `CORS_ALLOWED_ORIGINS` en Render.
 
 ## Colección y evidencias
 
