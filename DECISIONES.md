@@ -33,4 +33,6 @@ Los archivos `.env` no se suben (están en `.gitignore`) y cada lado tiene un `.
 - Corregí la ubicación de read_only_fields en InscripcionSerializer. La línea había quedado fuera de class Meta y Django REST Framework no la aplicaba. Después de moverla, comprobé que asistio quedó como campo de solo lectura en el serializador.
 
 **Joseph**
-- (pendiente)
+- Simplifiqué el panel porque el menú lateral repetía opciones que ya estaban disponibles en la pantalla principal.
+- Ajusté la lista pública para que búsqueda, filtro por lugar y paginación consulten la API. También conecté la edición y la gestión de inscritos con los permisos existentes.
+- Cuando un evento no existe, la API devolvía un error técnico en inglés. Ajusté la vista para mostrar un mensaje claro en español.

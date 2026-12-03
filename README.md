@@ -1,6 +1,6 @@
 # Eventos y talleres UFPS
 
-Aplicación para publicar eventos y talleres de la facultad con cupo limitado e inscribir a los estudiantes. Cualquiera puede ver los eventos; para crear, editar o inscribir hay que entrar con una cuenta de Google.
+Aplicación para publicar eventos y talleres de la facultad con cupo limitado. Cualquiera puede consultar los eventos; para crear o editar eventos y marcar asistencia hay que entrar con una cuenta de Google.
 
 Grupo 9 de Programación Web (UFPS): Erika, Juan Diego Rojas y Joseph.
 
@@ -41,7 +41,24 @@ Para conseguir un token de Google sin el frontend: `.venv\Scripts\python -m http
 
 ## Levantar el frontend en tu equipo
 
-(pendiente, Joseph)
+Requiere Node.js y npm. Desde `frontend/`:
+
+```powershell
+npm install
+npm run dev
+```
+
+Crea `frontend/.env.local` con las variables de `frontend/.env.example`:
+
+| Variable | Para qué |
+|---|---|
+| `VITE_API_URL` | URL base de la API, incluyendo `/api` |
+| `VITE_FIREBASE_API_KEY` | Web API Key de Firebase |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Dominio de autenticación de Firebase |
+| `VITE_FIREBASE_PROJECT_ID` | Identificador del proyecto Firebase |
+| `VITE_FIREBASE_APP_ID` | Identificador de la aplicación web Firebase |
+
+Habilita Google en Firebase Authentication y autoriza `localhost`. No subas `.env.local` ni tokens de sesión. Consulta [frontend/README.md](frontend/README.md) para rutas y pasos de despliegue.
 
 ## Cómo usa la API el frontend
 
@@ -58,7 +75,7 @@ Para conseguir un token de Google sin el frontend: `.venv\Scripts\python -m http
 ## Despliegue
 
 - **Backend (Render):** servicio web con Root Directory `backend`, Build Command `bash build.sh`, Start Command `python -m gunicorn config.wsgi:application`, base Postgres gratis y las variables de la tabla de arriba con `DEBUG=False`. El repositorio también trae `render.yaml` por si se despliega como Blueprint.
-- **Frontend (Vercel):** (pendiente, Joseph). Cuando exista su URL, hay que agregarla en `CORS_ALLOWED_ORIGINS` en Render y en Firebase → Authentication → Settings → Dominios autorizados.
+- **Frontend (Vercel):** importar este repositorio con Root Directory `frontend`, build `npm run build` y salida `dist`. Configura las cinco variables `VITE_*` descritas arriba. Al obtener el dominio, agréguese el origen exacto a `CORS_ALLOWED_ORIGINS` en Render y a Firebase → Authentication → Settings → Authorized domains. La URL final queda pendiente hasta completar el despliegue.
 
 ## Colección y evidencias
 
