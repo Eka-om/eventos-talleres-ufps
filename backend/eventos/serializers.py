@@ -46,7 +46,7 @@ class InscripcionSerializer(serializers.ModelSerializer):
             "creado_por", "creado_por_nombre",
         )
     
-    read_only_fields = ("fecha_inscripcion", "asistio")
+        read_only_fields = ("fecha_inscripcion", "asistio")
     validators = []
     
     def validate(self, attrs):
