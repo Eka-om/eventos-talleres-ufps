@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Obtener token de Firebase (solo desarrollo)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+    h1 { font-size: 1.4rem; }
+    label { display: block; margin-top: .8rem; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; border: 1px solid #8c959f; border-radius: 6px; }
+    textarea { font-family: ui-monospace, monospace; font-size: .8rem; height: 9rem; }
+    button { margin: .8rem .4rem 0 0; padding: .5rem 1rem; font: inherit; border-radius: 6px; border: 1px solid #1f2328; background: #fff; cursor: pointer; }
+    button.principal { background: #1f2328; color: #fff; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #0969da; outline-offset: 2px; }
+    .aviso { background: #fff8c5; border: 1px solid #d4a72c; padding: .6rem .8rem; border-radius: 6px; }
+    .error { color: #cf222e; }
+    pre { background: #f6f8fa; padding: .6rem; border-radius: 6px; white-space: pre-wrap; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Obtener token de Firebase</h1>
+  <p class="aviso">
+    Herramienta solo para pruebas en tu equipo. El token es una credencial temporal (dura 1 hora):
+    pégalo solo en Bruno, nunca en un chat, un archivo del repositorio ni un commit.
+  </p>
+
+  <section id="config">
+    <p>Los datos están en Firebase → Configuración del proyecto → General → Tus apps (<code>firebaseConfig</code>).
+       No se guardan en ningún lado: si recargas, se vuelven a pedir.</p>
+    <label for="apiKey">apiKey</label>
+    <input id="apiKey" type="password" autocomplete="off">
+    <label for="authDomain">authDomain</label>
+    <input id="authDomain" value="eventos-talleres-ufps.firebaseapp.com" autocomplete="off">
+  </section>
+
+  <button id="entrar" class="principal">Entrar con Google</button>
+  <button id="salir" hidden>Salir</button>
+  <p id="error" class="error" role="alert"></p>
+
+  <section id="sesion" hidden>
+    <p>Sesión de: <strong id="quien"></strong></p>
+    <label for="token">ID Token (cópialo en Bruno como tokenA o tokenB)</label>
+    <textarea id="token" readonly></textarea>
+    <button id="copiar">Copiar token</button>
+    <button id="renovar">Renovar token</button>
+
+    <label for="api">Probar contra la API (opcional)</label>
+    <input id="api" value="http://127.0.0.1:8000">
+    <button id="probar">GET /api/yo/</button>
+    <pre id="resultado" aria-live="polite"></pre>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const $ = (id) => document.getElementById(id);
+    let auth = null;
+
+    function mostrarError(e) { $("error").textContent = e ? (e.message || String(e)) : ""; }
+
+    async function mostrarSesion(usuario, forzar = false) {
+      $("quien").textContent = `${usuario.displayName} (${usuario.email})`;
+      $("token").value = await usuario.getIdToken(forzar);
+      $("sesion").hidden = false;
+      $("salir").hidden = false;
+      $("config").hidden = true;
+    }
+
+    $("entrar").addEventListener("click", async () => {
+      mostrarError(null);
+      const apiKey = $("apiKey").value.trim();
+      const authDomain = $("authDomain").value.trim();
+      if (!apiKey || !authDomain) return mostrarError("Escribe apiKey y authDomain.");
+      try {
+        auth ??= getAuth(initializeApp({ apiKey, authDomain }));
+        const proveedor = new GoogleAuthProvider();
+        proveedor.setCustomParameters({ prompt: "select_account" }); // para cambiar de cuenta
+        const { user } = await signInWithPopup(auth, proveedor);
+        await mostrarSesion(user);
+      } catch (e) { mostrarError(e); }
+    });
+
+    $("salir").addEventListener("click", async () => {
+      await signOut(auth);
+      $("token").value = "";
+      $("resultado").textContent = "";
+      $("sesion").hidden = true;
+      $("salir").hidden = true;
+      $("config").hidden = false;
+    });
+
+    $("copiar").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("token").value);
+      $("copiar").textContent = "Copiado";
+      setTimeout(() => ($("copiar").textContent = "Copiar token"), 1500);
+    });
+
+    $("renovar").addEventListener("click", async () => {
+      try { await mostrarSesion(auth.currentUser, true); } catch (e) { mostrarError(e); }
+    });
+
+    $("probar").addEventListener("click", async () => {
+      $("resultado").textContent = "Consultando…";
+      try {
+        const base = $("api").value.trim().replace(/\/$/, "");
+        const r = await fetch(`${base}/api/yo/`, { headers: { Authorization: `Bearer ${$("token").value}` } });
+        $("resultado").textContent = `${r.status}\n${JSON.stringify(await r.json(), null, 2)}`;
+      } catch (e) {
+        $("resultado").textContent = "No se pudo conectar (¿la API está corriendo? ¿CORS permite este origen?)";
+      }
+    });
+  </script>
+</body>
+</html>

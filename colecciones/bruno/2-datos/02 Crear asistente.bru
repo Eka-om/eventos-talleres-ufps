@@ -1,0 +1,31 @@
+meta {
+  name: 02 Crear asistente
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/asistentes/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "María Rodríguez",
+    "correo": "maria.rodriguez@ufps.edu.co",
+    "programa": "Ingeniería de Sistemas"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("asistente_id", res.body.id); }
+}
+
+docs {
+  Cambia los datos (el correo es único) para cargar los 5 asistentes.
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 04 Borrar evento con token B (403)
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{base}}/api/eventos/{{evento_id}}/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenB}}
+}
+
+docs {
+  Esperado: 403.
+}

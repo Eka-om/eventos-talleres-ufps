@@ -7,7 +7,7 @@ from django.urls import include, path
 
 from rest_framework.routers import DefaultRouter
 
-from eventos.views import AsistenteViewSet, EventoViewSet, InscripcionViewSet
+from eventos.views import AsistenteViewSet, EventoViewSet, InscripcionViewSet, YoView
 
 router = DefaultRouter()
 router.register("eventos", EventoViewSet)
@@ -20,5 +20,6 @@ urlpatterns = [
     # path("api/", include("mi_app.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+    path("api/yo/", YoView.as_view(), name="yo"),
     path("api/", include(router.urls)),
 ]

@@ -3,24 +3,29 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 
 from rest_framework import status
 
-from rest_framework.permissions import SAFE_METHODS, IsAdminUser
+from rest_framework.generics import RetrieveAPIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.viewsets import ModelViewSet
 
 from .models import Asistente, Evento, Inscripcion
-from .serializers import AsistenteSerializer, EventoSerializer, InscripcionSerializer
+from .serializers import (
+    AsistenteSerializer,
+    EventoSerializer,
+    InscripcionSerializer,
+    UsuarioSerializer,
+)
 
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-class EscrituraSoloAdmin(IsAdminUser):
-    def has_permission(self, request, view):
-        return request.method in SAFE_METHODS or super().has_permission(request, view)
+# Los permisos vienen de DEFAULT_PERMISSION_CLASSES en settings.py:
+# leer es público, escribir pide sesión (401) y modificar un registro ajeno da 403.
+class VistaConCreador(ModelViewSet):
+    def perform_create(self, serializer):
+        # creado_por sale del usuario autenticado con el token, nunca del cuerpo.
+        serializer.save(creado_por=self.request.user)
 
-
-class VistaConEscrituraSoloAdmin(ModelViewSet):
-    permission_classes = [EscrituraSoloAdmin]
-
-class EventoViewSet(VistaConEscrituraSoloAdmin):
+class EventoViewSet(VistaConCreador):
     queryset = Evento.objects.all()
     serializer_class = EventoSerializer
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
@@ -40,12 +45,12 @@ class EventoViewSet(VistaConEscrituraSoloAdmin):
         datos = AsistenteSerializer(asistentes, many=True)
         return Response(datos.data)
 
-class AsistenteViewSet(VistaConEscrituraSoloAdmin):
+class AsistenteViewSet(VistaConCreador):
     queryset = Asistente.objects.order_by("id")
     serializer_class = AsistenteSerializer
 
 
-class InscripcionViewSet(VistaConEscrituraSoloAdmin):
+class InscripcionViewSet(VistaConCreador):
     queryset = Inscripcion.objects.select_related("evento").order_by("id")
     serializer_class = InscripcionSerializer
     filter_backends = [DjangoFilterBackend]
@@ -54,7 +59,6 @@ class InscripcionViewSet(VistaConEscrituraSoloAdmin):
         detail=True,
         methods=["post"],
         url_path="marcar-asistencia",
-        permission_classes=[IsAdminUser],
     )
     def marcar_asistencia(self, request, pk=None):
         inscripcion = self.get_object()
@@ -71,3 +75,13 @@ class InscripcionViewSet(VistaConEscrituraSoloAdmin):
 
         inscripcion.asistio = True
         return Response(self.get_serializer(inscripcion).data)
+
+
+class YoView(RetrieveAPIView):
+    """GET /api/yo/: datos de quien hace la petición, sacados del token verificado."""
+
+    serializer_class = UsuarioSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user

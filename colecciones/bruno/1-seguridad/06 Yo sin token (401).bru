@@ -1,0 +1,15 @@
+meta {
+  name: 06 Yo sin token (401)
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base}}/api/yo/
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 401.
+}

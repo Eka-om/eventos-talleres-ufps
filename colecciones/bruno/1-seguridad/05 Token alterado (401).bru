@@ -1,0 +1,32 @@
+meta {
+  name: 05 Token alterado (401)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Taller de seguridad web",
+    "descripcion": "Prueba de permisos con dos cuentas",
+    "fecha": "2027-03-15T14:00:00-05:00",
+    "lugar": "Aula SA-401",
+    "cupo": 30,
+    "creado_por": 999
+  }
+}
+
+script:pre-request {
+  // Toma el token A y le cambia el final de la firma: Google debe rechazarlo.
+  const token = bru.getEnvVar("tokenA") || "";
+  req.setHeader("Authorization", "Bearer " + token.slice(0, -4) + "AAAA");
+}
+
+docs {
+  Envía el token A con la firma alterada (lo hace el script, no se guarda nada). Esperado: 401.
+}

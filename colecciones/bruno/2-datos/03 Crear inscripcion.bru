@@ -1,0 +1,30 @@
+meta {
+  name: 03 Crear inscripcion
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/inscripciones/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "evento": "{{evento_id}}",
+    "asistente": "{{asistente_id}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("inscripcion_id", res.body.id); }
+}
+
+docs {
+  Inscribe al último asistente en el último evento creados.
+}
