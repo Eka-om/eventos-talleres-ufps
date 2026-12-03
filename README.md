@@ -1,6 +1,6 @@
 # Eventos y talleres UFPS
 
-Aplicación para publicar eventos y talleres de la facultad con cupo limitado e inscribir a los estudiantes. Cualquiera puede ver los eventos; para crear, editar o inscribir hay que entrar con una cuenta de Google.
+Aplicación para publicar eventos y talleres de la facultad con cupo limitado. Cualquiera puede consultar los eventos; para crear o editar eventos y marcar asistencia hay que entrar con una cuenta de Google.
 
 Grupo 9 de Programación Web (UFPS): Erika, Juan Diego Rojas y Joseph.
 

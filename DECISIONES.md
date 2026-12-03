@@ -33,8 +33,6 @@ Los archivos `.env` no se suben (están en `.gitignore`) y cada lado tiene un `.
 - Corregí la ubicación de read_only_fields en InscripcionSerializer. La línea había quedado fuera de class Meta y Django REST Framework no la aplicaba. Después de moverla, comprobé que asistio quedó como campo de solo lectura en el serializador.
 
 **Joseph**
-- Para mostrar una lista completa sin descargar todos los eventos al navegador, conecté `/eventos` con la paginación de la API y envié búsqueda y lugar como parámetros del servidor. Conservé el panel como resumen de agenda.
-- La edición y las acciones de gestión se presentan solo a quien coincide con `creado_por` de `/api/yo/`; la API sigue siendo quien aplica el permiso definitivo. Protegí las rutas privadas y conservo la ruta solicitada para volver después del login.
-- El endpoint `GET /eventos/{id}/inscritos/` solo devuelve asistentes, sin el identificador ni el estado de la inscripción. Para marcar asistencia, cruzo esa lista con `GET /inscripciones/?evento=...` y envío el `id` de la inscripción a `POST /inscripciones/{id}/marcar-asistencia/`. El botón aparece únicamente para una inscripción creada por la persona autenticada.
-- Moví `read_only_fields = ("fecha_inscripcion", "asistio")` dentro de `InscripcionSerializer.Meta` para impedir que el cliente altere la asistencia con un `POST` o `PATCH`. También manejo el caso de eliminación de eventos con inscripciones protegidas como un error de validación legible, en lugar de dejar que termine en un error 500.
-- Documenté el setup del frontend y la configuración de Vercel; añadí la reescritura SPA para que React Router soporte recarga directa en rutas internas. La URL pública sigue pendiente hasta realizar el despliegue y configurar CORS y dominios autorizados de Firebase.
+- Simplifiqué el panel porque el menú lateral repetía opciones que ya estaban disponibles en la pantalla principal.
+- Ajusté la lista pública para que búsqueda, filtro por lugar y paginación consulten la API. También conecté la edición y la gestión de inscritos con los permisos existentes.
+- Cuando un evento no existe, la API devolvía un error técnico en inglés. Ajusté la vista para mostrar un mensaje claro en español.
