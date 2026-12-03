@@ -8,7 +8,7 @@ Grupo 9 de Programación Web (UFPS): Erika, Juan Diego Rojas y Joseph.
 
 - API: https://eventos-talleres-ufps-api.onrender.com/api/
 - Documentación (Swagger): https://eventos-talleres-ufps-api.onrender.com/api/docs/
-- Frontend: (pendiente, Vercel)
+- Frontend: https://eventia-ufps.vercel.app
 
 El plan gratis de Render se duerme: la primera petición del día puede tardar cerca de un minuto.
 
@@ -75,7 +75,7 @@ Habilita Google en Firebase Authentication y autoriza `localhost`. No subas `.en
 ## Despliegue
 
 - **Backend (Render):** servicio web con Root Directory `backend`, Build Command `bash build.sh`, Start Command `python -m gunicorn config.wsgi:application`, base Postgres gratis y las variables de la tabla de arriba con `DEBUG=False`. El repositorio también trae `render.yaml` por si se despliega como Blueprint.
-- **Frontend (Vercel):** importar este repositorio con Root Directory `frontend`, build `npm run build` y salida `dist`. Configura las cinco variables `VITE_*` descritas arriba. Al obtener el dominio, agréguese el origen exacto a `CORS_ALLOWED_ORIGINS` en Render y a Firebase → Authentication → Settings → Authorized domains. La URL final queda pendiente hasta completar el despliegue.
+- **Frontend (Vercel):** https://eventia-ufps.vercel.app. Se despliega manualmente desde `frontend/` con Vercel CLI (`vercel --prod`); el proyecto usa Vite, build `npm run build` y salida `dist`. Tras cada merge en `main`, hay que actualizar la copia local y volver a desplegar. Las cinco variables `VITE_*` se configuran en Vercel. El dominio debe estar autorizado en Firebase Authentication y agregado a `CORS_ALLOWED_ORIGINS` en Render.
 
 ## Colección y evidencias
 

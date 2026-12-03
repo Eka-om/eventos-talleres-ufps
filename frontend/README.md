@@ -47,10 +47,35 @@ El resultado de producción queda en `dist/`. `vercel.json` reescribe rutas del 
 
 ## Despliegue en Vercel
 
-Importa el repositorio en Vercel y establece **Root Directory** en `frontend`. El framework se detecta como Vite; usa `npm run build` y `dist` como directorio de salida. Añade en Environment Variables las cinco variables anteriores para los entornos que se usarán (Production y, según se requiera, Preview). Tras el primer despliegue:
+Este proyecto se despliega manualmente desde `frontend/` con Vercel CLI. Desde la raíz del repositorio, actualiza `main` y luego entra a `frontend/`:
 
-1. Agrega el dominio de Vercel en Firebase Authentication → Settings → Authorized domains.
-2. Agrega el origen exacto `https://<dominio-asignado>` a `CORS_ALLOWED_ORIGINS` del backend en Render y despliega/reinicia el servicio.
+```powershell
+git pull origin main
+cd frontend
+vercel login
+vercel link
+```
+
+Al crear el proyecto, selecciona tu cuenta y usa la configuración detectada de Vite (`npm run build`, salida `dist`). Configura estas cinco variables en Vercel → Settings → Environment Variables para Production:
+
+- `VITE_API_URL=https://eventos-talleres-ufps-api.onrender.com/api`
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_APP_ID`
+
+Despliega con:
+
+```powershell
+vercel --prod
+```
+
+Como el repositorio es de otra cuenta personal de GitHub, el proyecto no está conectado a Git para despliegues automáticos. Después de cada merge en `main`, actualiza la rama y ejecuta `vercel --prod` desde `frontend/`.
+
+Para el dominio de producción actual (`https://eventia-ufps.vercel.app`):
+
+1. Agrega `eventia-ufps.vercel.app` en Firebase Authentication → Settings → Authorized domains (solo el hostname, sin `https://`).
+2. Añade `https://eventia-ufps.vercel.app` a `CORS_ALLOWED_ORIGINS` del backend en Render, conservando los demás orígenes, y vuelve a desplegar la API.
 3. Comprueba inicio de sesión, lista, detalle y recarga directa de `/eventos` y `/eventos/:id`.
 
-La URL de producción se documenta en el README raíz cuando el despliegue se complete.
+La URL pública está en el README raíz.
