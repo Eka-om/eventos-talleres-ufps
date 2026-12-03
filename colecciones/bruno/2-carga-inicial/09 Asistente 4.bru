@@ -1,0 +1,27 @@
+meta {
+  name: 09 Asistente 4
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base}}/api/asistentes/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Andrés Felipe Castro",
+    "correo": "andres.castro@ufps.edu.co",
+    "programa": "Ingeniería Industrial"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("a4", res.body.id); }
+}

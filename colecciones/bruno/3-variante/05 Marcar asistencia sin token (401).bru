@@ -1,0 +1,15 @@
+meta {
+  name: 05 Marcar asistencia sin token (401)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base}}/api/inscripciones/{{i2}}/marcar-asistencia/
+  body: none
+  auth: none
+}
+
+docs {
+  Esperado: 401.
+}

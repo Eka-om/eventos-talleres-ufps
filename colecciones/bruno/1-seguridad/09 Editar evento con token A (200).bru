@@ -1,0 +1,25 @@
+meta {
+  name: 09 Editar evento con token A (200)
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{base}}/api/eventos/{{evento_id}}/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "cupo": 25
+  }
+}
+
+docs {
+  El creador sí puede editar. Esperado: 200.
+}

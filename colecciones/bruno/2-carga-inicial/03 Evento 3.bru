@@ -1,0 +1,29 @@
+meta {
+  name: 03 Evento 3
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Taller de React con Vite",
+    "descripcion": "Componentes, rutas y Context.",
+    "fecha": "2027-02-24T14:00:00-05:00",
+    "lugar": "Aula SA-402",
+    "cupo": 25
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("e3", res.body.id); }
+}

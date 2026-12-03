@@ -1,0 +1,26 @@
+meta {
+  name: 06 Cupo lleno (400)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base}}/api/inscripciones/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "evento": "{{e5}}",
+    "asistente": "{{a1}}"
+  }
+}
+
+docs {
+  El evento 5 tiene cupo 2 y ya tiene 2 inscritos. Esperado: 400 con el mensaje de cupo lleno.
+}

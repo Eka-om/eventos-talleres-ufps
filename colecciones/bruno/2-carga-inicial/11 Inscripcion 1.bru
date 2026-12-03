@@ -1,0 +1,26 @@
+meta {
+  name: 11 Inscripcion 1
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base}}/api/inscripciones/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "evento": "{{e1}}",
+    "asistente": "{{a1}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("i1", res.body.id); }
+}

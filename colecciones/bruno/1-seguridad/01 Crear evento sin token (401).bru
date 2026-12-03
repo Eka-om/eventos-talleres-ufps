@@ -1,0 +1,26 @@
+meta {
+  name: 01 Crear evento sin token (401)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Taller de seguridad web",
+    "descripcion": "Prueba de permisos con dos cuentas",
+    "fecha": "2027-03-15T14:00:00-05:00",
+    "lugar": "Aula SA-401",
+    "cupo": 30,
+    "creado_por": 999
+  }
+}
+
+docs {
+  Captura 01-sin-token-401.png. Esperado: 401.
+}

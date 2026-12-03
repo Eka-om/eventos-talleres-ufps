@@ -1,0 +1,19 @@
+meta {
+  name: 07 Yo con token A (200)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base}}/api/yo/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+docs {
+  Esperado: 200 con id, nombre y correo.
+}

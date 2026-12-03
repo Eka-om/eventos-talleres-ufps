@@ -1,0 +1,27 @@
+meta {
+  name: 06 Asistente 1
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base}}/api/asistentes/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "María Fernanda Rodríguez",
+    "correo": "maria.rodriguez@ufps.edu.co",
+    "programa": "Ingeniería de Sistemas"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("a1", res.body.id); }
+}

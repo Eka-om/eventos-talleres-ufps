@@ -1,0 +1,11 @@
+meta {
+  name: 07 Eventos filtrados y ordenados
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base}}/api/eventos/?lugar=Aula SA-401&search=taller&ordering=-cupo
+  body: none
+  auth: none
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 04 Evento 4
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Hackatón UFPS 2027",
+    "descripcion": "Retos de desarrollo en equipos.",
+    "fecha": "2027-03-06T08:00:00-05:00",
+    "lugar": "Edificio de Fundadores",
+    "cupo": 60
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("e4", res.body.id); }
+}

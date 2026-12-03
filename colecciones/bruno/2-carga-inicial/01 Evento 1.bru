@@ -1,0 +1,29 @@
+meta {
+  name: 01 Evento 1
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base}}/api/eventos/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Taller de Django REST Framework",
+    "descripcion": "Construcción de APIs REST con Django.",
+    "fecha": "2027-02-10T14:00:00-05:00",
+    "lugar": "Aula SA-401",
+    "cupo": 30
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("e1", res.body.id); }
+}

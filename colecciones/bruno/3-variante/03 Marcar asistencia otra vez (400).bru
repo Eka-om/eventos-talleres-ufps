@@ -1,0 +1,19 @@
+meta {
+  name: 03 Marcar asistencia otra vez (400)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/api/inscripciones/{{i1}}/marcar-asistencia/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+docs {
+  Esperado: 400, ya estaba marcada.
+}

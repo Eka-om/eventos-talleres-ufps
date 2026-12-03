@@ -1,0 +1,19 @@
+meta {
+  name: 02 Marcar asistencia (200)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/api/inscripciones/{{i1}}/marcar-asistencia/
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+docs {
+  Acción POST con el creador. Esperado: 200 y asistio true.
+}

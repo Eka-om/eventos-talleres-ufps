@@ -1,0 +1,25 @@
+meta {
+  name: 03 Editar evento con token B (403)
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{base}}/api/eventos/{{evento_id}}/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenB}}
+}
+
+body:json {
+  {
+    "cupo": 5
+  }
+}
+
+docs {
+  Captura 03-otro-usuario-403.png. Usa el evento creado en la 02. Esperado: 403.
+}

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,6 +23,10 @@ SECRET_KEY = os.environ.get(
     "solo-para-desarrollo-cambiala-en-render",
 )
 DEBUG = os.environ.get("DEBUG", "False" if EN_RENDER else "True") == "True"
+
+# En producción nunca se arranca con la clave de desarrollo que está en el código.
+if not DEBUG and SECRET_KEY == "solo-para-desarrollo-cambiala-en-render":
+    raise ImproperlyConfigured("Falta la variable de entorno SECRET_KEY.")
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 CSRF_TRUSTED_ORIGINS = []
@@ -45,6 +50,11 @@ if codespace and dominio_cs:
 if EN_RENDER or EN_CODESPACES:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# En producción las cookies del admin solo viajan por HTTPS.
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
 # ----------------------------------------------------------------------
 # Aplicaciones
 # ----------------------------------------------------------------------
@@ -59,12 +69,15 @@ INSTALLED_APPS = [
     "rest_framework",
     "django_filters",
     "drf_spectacular",
+    "corsheaders",
+    "eventos.apps.EventosConfig",
     # Tus apps: agrégalas aquí
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "corsheaders.middleware.CorsMiddleware",  # antes de CommonMiddleware
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -140,9 +153,44 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ----------------------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Solo el token de Firebase en el header Authorization. No se usa la sesión
+    # de Django en la API: el admin la sigue usando por su lado en /admin/.
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "eventos.autenticacion.FirebaseAuthentication",
+    ],
+    # Leer es público; escribir pide sesión (401) y solo el creador modifica (403).
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+        "eventos.permisos.EsCreadorOSoloLectura",
+    ],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 10,
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API del grupo",  # cámbialo por el nombre de tu proyecto
+    "TITLE": "Eventos y talleres UFPS",
     "VERSION": "1.0.0",
 }
+
+# ----------------------------------------------------------------------
+# Firebase (login con Google)
+# Web API Key del proyecto de Firebase. La API la usa para preguntarle a
+# Google si un token es válido. Va en variable de entorno, nunca en el código.
+# ----------------------------------------------------------------------
+FIREBASE_API_KEY = os.environ.get("FIREBASE_API_KEY", "")
+
+# ----------------------------------------------------------------------
+# CORS: qué páginas pueden llamar a la API desde el navegador.
+# CORS_ALLOWED_ORIGINS = orígenes separados por coma, sin "/" final, p. ej.
+# https://eventos-talleres-ufps.vercel.app,http://localhost:5173
+# No se usan cookies (el token va en el header), así que no se permiten
+# credenciales. El header Authorization ya está permitido por defecto.
+# ----------------------------------------------------------------------
+CORS_ALLOWED_ORIGINS = [
+    origen.strip().rstrip("/")
+    for origen in os.environ.get(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173" if DEBUG else "",
+    ).split(",")
+    if origen.strip()
+]

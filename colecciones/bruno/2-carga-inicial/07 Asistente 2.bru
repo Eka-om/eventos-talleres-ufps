@@ -1,0 +1,27 @@
+meta {
+  name: 07 Asistente 2
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{base}}/api/asistentes/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Carlos Andrés Pérez",
+    "correo": "carlos.perez@ufps.edu.co",
+    "programa": "Ingeniería de Sistemas"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("a2", res.body.id); }
+}

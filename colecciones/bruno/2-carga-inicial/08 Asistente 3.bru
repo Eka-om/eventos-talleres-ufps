@@ -1,0 +1,27 @@
+meta {
+  name: 08 Asistente 3
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base}}/api/asistentes/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "nombre": "Laura Sofía Gómez",
+    "correo": "laura.gomez@ufps.edu.co",
+    "programa": "Ingeniería Electrónica"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) { bru.setVar("a3", res.body.id); }
+}
